@@ -8,9 +8,11 @@ jobs:
       - run: unzip -q -o DOC-20261229-WA0065.zip -d p
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - run: sdkmanager 'platforms;android-37.1' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK" --licenses > /dev/null || true
+          "$SDK" 'platforms;android-37.1' 'ndk;27.1.12297006' 'cmake;3.22.1'
       - run: chmod +x gradlew && ./gradlew :mapas:assembleDebug --console=plain
         working-directory: p
       - uses: actions/upload-artifact@v4
