@@ -1,0 +1,19 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q -o proyecto.zip -d p
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: sdkmanager 'platforms;android-37.1' 'ndk;27.1.12297006' 'cmake;3.22.1'
+      - run: chmod +x gradlew && ./gradlew :mapas:assembleDebug --console=plain
+        working-directory: p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VidrioMapas
+          path: p/mapas/build/outputs/apk/debug/*.apk
